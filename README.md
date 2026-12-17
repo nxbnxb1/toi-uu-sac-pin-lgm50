@@ -1,13 +1,39 @@
-# Tối ưu dòng sạc để giảm lão hoá pin lithium-ion (LG M50)
+# Tối ưu dòng sạc để giảm lão hoá pin lithium-ion (LG M50T)
 
-Đồ án môn Mô hình hoá. Với mỗi vùng sạc (0→10 %, 0→20 %, …, 10→20 %, …, 90→100 %), dự án tính riêng hai trường hợp rồi so sánh:
+Mã nguồn và kết quả của nhóm cho môn Mô hình hoá và mô phỏng hệ thống điều khiển (Đại học Bách khoa Hà Nội). Đối tượng là cell LG M50T. Nội dung gồm:
 
-1. sạc **CCCV** thông thường (baseline);
-2. profile **dòng sạc tối ưu** nhiều đoạn, cùng thời gian sạc, ít lão hoá nhất.
+1. Mô hình điện hoá – nhiệt Doyle–Fuller–Newman (DFN) ghép năm cơ chế lão hoá, tham số lấy từ tài liệu.
+2. Bài toán tối ưu dòng sạc theo vùng SOC, giải bằng điều khiển dự báo phi tuyến (NMPC, acados) và so với sạc CCCV; bộ ước lượng trạng thái EKF.
+3. Bộ sạc cố định nhiều bậc dòng rút ra từ kết quả tối ưu, kèm bộ điều khiển hai vòng (PI áp, PI dòng trên mạch buck).
 
-Mô hình pin ghép điện hoá – nhiệt – lão hoá (SEI phụ thuộc vùng SOC, mạ lithium, lithium chết), viết bằng MATLAB thuần và chạy hoàn toàn trên GitHub Actions.
+Mọi kết quả là mô phỏng. Không có thực nghiệm kiểm chứng cho các cách sạc đề xuất.
 
-> **Trạng thái:** code được đẩy lên mà **chưa chạy thử**. Lần chạy đầu tiên trên GitHub Actions là lần kiểm tra đầu tiên, nên có thể cần sửa lỗi.
+## Kết quả chính
+
+**Lưới so sánh NMPC với CCCV** (15 vùng SOC × 3 dòng × 3 nhiệt độ × 7 ngân sách thời gian, 945 trường hợp cho mỗi bộ điều khiển; chi tiết: [tai_lieu/ket_qua_luoi/](tai_lieu/ket_qua_luoi/)):
+
+- Khi không giới hạn thời gian, NMPC giảm lượng lithium mất vĩnh viễn ở 97 % số trường hợp đạt; mức giảm trung vị 4,4 %, lớn nhất 68 %.
+- Mức giảm lớn khi CCCV làm pin nóng (1C, 10 °C) hoặc sạc lâu ở nhiệt độ cao (0,3C, 40 °C). Phần giảm chủ yếu đến từ SEI.
+- NMPC dùng trạng thái ước lượng bởi EKF cho kết quả lệch trung vị 0,03 điểm phần trăm so với NMPC biết trạng thái.
+- Ép sạc nhanh hơn CCCV (80 % thời gian) ở 1C làm lão hoá tăng, trung vị 3–14 %.
+
+**Bộ sạc cố định** (chi tiết: [tai_lieu/sac_co_dinh.md](tai_lieu/sac_co_dinh.md), mã: `src/sac_co_dinh/`):
+
+- Dòng theo SOC: 1C (0–20 %) → 0,8C (20–40 %) → 0,5C → giữ áp 4,116 V; chọn tại điểm gãy của biên Pareto giữa thời gian sạc và lượng lithium mất.
+- So với CCCV 0,5C: nhanh hơn 13 %, lithium mất vĩnh viễn tăng 0,6 %.
+- Trên 45 điều kiện: không mạ lithium, không vượt áp (CCCV 1C: 14 trường hợp vi phạm).
+- Kiểm chứng vòng kín trên DFN ở 9 trường hợp: thời gian và lượng lithium mất khớp mô hình thay thế trong 1 %; điện áp vọt 1,7–2,2 mV khi vào pha giữ áp. Ở 0 → 100 %, 10 °C, mức lấp đầy bề mặt hạt cực âm đạt 0,996, vượt giới hạn 0,99 (CCCV 0,5C cũng vượt ở điều kiện này).
+
+**Hạn chế đã biết:**
+
+- Mô hình lão hoá cho LLI và LAM khoảng một nửa giá trị thực nghiệm (mục kiểm chứng lão hoá bên dưới).
+- NMPC giải chậm hơn thời gian thực.
+- Với pin lệch tham số, EKF ước lượng thế mạ lithium cao hơn thật tới 17 mV.
+- Mạch buck và bộ điều khiển hai vòng là thiết kế trên mô phỏng; giới hạn tốc độ thay đổi dòng 0,1C/ms là giả định.
+
+## Nền tảng chạy
+
+Mã MATLAB (`src/dfn/`, `src/nmpc/`, `src/ekf/`) được chạy trên GitHub Actions cho tới 12/2026. Phần bộ sạc cố định (`src/sac_co_dinh/`) được chạy bằng Octave trên Kaggle và Python thuần. Các số hiệu lần chạy (run) ghi trong tài liệu thuộc kho mã trước đây; nhật ký của chúng không còn truy cập được.
 
 ## Tài liệu
 
@@ -15,12 +41,17 @@ Mô hình pin ghép điện hoá – nhiệt – lão hoá (SEI phụ thuộc v�
 |---|---|
 | [tai_lieu/de_bai.md](tai_lieu/de_bai.md) | Đề bài, ràng buộc, phạm vi, các giả định và giới hạn |
 | [tai_lieu/mo_hinh_toan.md](tai_lieu/mo_hinh_toan.md) | Mô hình toán, nguồn của từng phương trình, các tương tác |
-| [tai_lieu/tong_quan_tai_lieu.md](tai_lieu/tong_quan_tai_lieu.md) | Tổng quan 9 tài liệu tham khảo |
+| [tai_lieu/tong_quan_tai_lieu.md](tai_lieu/tong_quan_tai_lieu.md) | Tổng quan tài liệu tham khảo |
+| [tai_lieu/gia_dinh.md](tai_lieu/gia_dinh.md) | Danh sách giả định (GD-xx) |
+| [tai_lieu/ket_qua_luoi/](tai_lieu/ket_qua_luoi/) | Kết quả lưới NMPC, NMPC + EKF so với CCCV |
+| [tai_lieu/sac_co_dinh.md](tai_lieu/sac_co_dinh.md) | Bộ sạc cố định và bộ điều khiển hai vòng |
 | [tai_lieu/tham_so/](tai_lieu/tham_so/) | Bảng tham số chép từ từng bài báo, kèm số trang |
 
 File PDF và toàn văn của các bài báo không nằm trong repo vì lý do bản quyền.
 
-## Code
+## Mã nguồn: mô hình rút gọn ban đầu
+
+Các file dưới đây thuộc phiên bản đầu (mô hình rút gọn), được giữ lại để tham khảo. Kết quả chính dùng `src/dfn/`, `src/nmpc/`, `src/ekf/`, `src/sac_co_dinh/`.
 
 | File | Vai trò |
 |---|---|
@@ -34,7 +65,7 @@ File PDF và toàn văn của các bài báo không nằm trong repo vì lý do 
 | `src/run_ekf_demo.m` | Sạc vòng kín, chỉ dùng dòng, điện áp, nhiệt độ đo được (EKF) |
 | `src/default_cfg.m` | Cấu hình và các giá trị giả định |
 
-## Mô hình DFN (bước 1 của bản làm lại)
+## Mô hình DFN
 
 Thư mục `src/dfn/` chứa mô hình Doyle–Fuller–Newman đầy đủ ghép với mô hình nhiệt lumped, bộ tham số Li et al. 2025 (O'Regan 2022 + các mục đánh dấu *). Lão hoá "5 coupled" (bước C) là tuỳ chọn `aging = true`, mặc định tắt — xem mục dưới.
 
@@ -83,14 +114,14 @@ Thư mục `src/ekf/`. EKF dùng đúng mô hình rút gọn của NMPC, chỉ n
 
 Cấu hình chọn theo tiêu chí đặt trước (ưu tiên sai số η_Li phía nguy hiểm): EKF lặp có tìm theo đường, giữ R_film và lượng lithium mất cố định trong lần sạc, fading memory khi innovation quá lớn.
 
-**Kết quả** (run [44219690606](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44219690606), 76 ca: 10/25/40 °C × 0.5C/1C CCCV × nhiễu phòng thí nghiệm/BMS/BMS lệch dòng × sai SOC đầu ±10 % × pin đúng/lệch tham số; không ca nào dừng giữa chừng; tính sau 600 s):
+**Kết quả** (run 44219690606, 76 ca: 10/25/40 °C × 0.5C/1C CCCV × nhiễu phòng thí nghiệm/BMS/BMS lệch dòng × sai SOC đầu ±10 % × pin đúng/lệch tham số; không ca nào dừng giữa chừng; tính sau 600 s):
 
 | Pin thật | SOC RMSE xấu nhất (%) | η_Li RMSE xấu nhất (mV) | η_Li ước cao lớn nhất (mV) | T RMSE xấu nhất (K) |
 |---|---|---|---|---|
 | Đúng mô hình | 0.52 (1.68 khi cảm biến dòng lệch 50 mA) | 2.6 | 3.3 | 0.07 |
 | Lệch tham số (j₀, D_s, h ×0.8; R_film ×1.5; mất 2 % Li) | 1.69 | 7.3 | **17.0** | 0.35 |
 
-- Biên an toàn mạ lithium 45 mV **không** có phần dành cho sai số ước lượng. Với pin lệch tham số, EKF có thể báo η_Li cao hơn thật tới 17 mV (phía nguy hiểm). Ví dụ ở 10 °C 0.5C: η_Li thật 43.7 mV, EKF báo 48–51 mV. Đề xuất cộng biên lùi ≈ 20 mV khi chạy NMPC + EKF; chờ người dùng quyết.
+- Biên an toàn mạ lithium 45 mV **không** có phần dành cho sai số ước lượng. Với pin lệch tham số, EKF có thể báo η_Li cao hơn thật tới 17 mV (phía nguy hiểm). Ví dụ ở 10 °C 0.5C: η_Li thật 43.7 mV, EKF báo 48–51 mV. Một biên lùi khoảng 20 mV khi chạy NMPC + EKF sẽ bù được sai lệch này; biên đó chưa được áp dụng.
 - Độ lệch chuẩn mà bộ lọc tự báo nhỏ hơn sai số thật nhiều lần, nên không dùng được làm biên an toàn tự động.
 
 ## Lão hoá "5 coupled" trong DFN (bước C)
@@ -113,7 +144,7 @@ Workflow `.github/workflows/aging.yml` (chạy tay):
 
 ### Kết quả kiểm chứng lão hoá (18/11/2026)
 
-Chi tiết ở [tai_lieu/ket_qua_lao_hoa.md](tai_lieu/ket_qua_lao_hoa.md). Các lần chạy CI: [44123422399](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44123422399) và [44196614322](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44196614322).
+Chi tiết ở [tai_lieu/ket_qua_lao_hoa.md](tai_lieu/ket_qua_lao_hoa.md). Các lần chạy CI: 44123422399 và 44196614322.
 
 Điều kiện chạy:
 - Mỗi trường hợp gồm 12 set × 515 chu kỳ, mô phỏng từng chu kỳ.
@@ -139,7 +170,7 @@ Nhận xét:
 - LLI, LAM_NE và LAM_PE của mô hình chỉ bằng khoảng **một nửa** thực nghiệm. MPE_LLI là 34–62 %, trong khi Li 2025 công bố 23–38 %.
 - SOH theo 4.865 Ah khớp ở Expt 2 phần lớn là nhờ hai sai lệch bù trừ nhau. Dung lượng RPT0 ở 4.116 V chỉ có 4.672 Ah, tức SOH bắt đầu ở 96.0 %. Sau đó mô hình lại suy giảm chậm hơn thực nghiệm.
 - Mô hình gần như không phụ thuộc nhiệt độ. Mô hình của tác giả cũng vậy.
-- **Không chỉnh tham số.** Ứng viên lớn nhất là hệ số 1/4 của tốc độ dày SEI: hệ số này lấy theo bài gốc, còn code của tác giả dùng 1/2. Ứng viên thứ hai là V_cv = 4.116 V. Người dùng cần quyết có chạy thử độ nhạy hay không.
+- **Không chỉnh tham số.** Ứng viên lớn nhất là hệ số 1/4 của tốc độ dày SEI: hệ số này lấy theo bài gốc, còn code của tác giả dùng 1/2. Ứng viên thứ hai là V_cv = 4.116 V. Độ nhạy theo hai yếu tố này chưa được khảo sát.
 
 **Nhảy chu kỳ** (bản mới, `ag_jump.m`, GD-58), so với mô phỏng từng chu kỳ, trên đủ 12 set:
 - Với J_max = 20, sai lệch lớn nhất là ≤ 0.09 điểm SOH, ≤ 0.06 điểm LLI, ≤ 0.03 điểm LAM và ≤ 0.11 mΩ.
@@ -161,9 +192,9 @@ Tuỳ chọn riêng, **mặc định tắt**: `dfn_params(struct('aging', true, 
 - Tầng 2 giảm sai số LAM_NE ở mọi cửa sổ, nhưng **không** giải thích được mất lithium lớn ở 0–30 % (đo 17 %, mô hình 1 %). SOH ở 0–30 % vẫn sai khoảng 12 điểm.
 - Không có phụ thuộc nhiệt độ riêng cho silicon: 10 °C bị tính mất Si quá nhiều, 40 °C quá ít.
 - Ở 70–85 % và 85–100 %, tầng 2 làm thay đổi nhỏ (SOH ≤ 1.4, LLI ≤ 1.0, LAM_NE ≤ 2.0 điểm sau 9.5 kAh), cỡ đúng với lượng Si mất đo được ở hai cửa sổ này. Kết luận của tầng 1 không đổi.
-- Lần chạy: tầng 1 [44258808944](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44258808944), dò hiệu chỉnh [44258818797](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44258818797), tầng 2 [44319826055](https://github.com/nxbnxb513/toi-uu-sac-pin-lgm50/actions/runs/44319826055).
+- Lần chạy: tầng 1 44258808944, dò hiệu chỉnh 44258818797, tầng 2 44319826055.
 
-## Chạy trên GitHub
+## Chạy mô hình rút gọn trên GitHub Actions
 
 Workflow `.github/workflows/simulate.yml` (mô hình cũ) chỉ chạy khi bấm **Run workflow** trong tab Actions.
 
@@ -180,5 +211,5 @@ Repo cần để ở chế độ public để MATLAB được cấp license tự
 
 - Mất silicon ở SOC thấp chỉ có ở tầng 2 (giả định, chỉnh trên một tập dữ liệu); cả hai tầng đều thiếu phần lớn mất lithium ở 0–30 %. So sánh "tối ưu so với CCCV trong cùng một vùng" là kết quả chính; xếp hạng giữa các vùng chỉ để tham khảo.
 - Mô hình lão hoá chỉ được tác giả gốc kiểm chứng ở vùng 70–100 % và dòng sạc 0.3C.
-- Không có thực nghiệm kiểm chứng cho profile tối ưu.
+- Không có thực nghiệm kiểm chứng cho các cách sạc tối ưu.
 - Một số giá trị là giả định, được liệt kê trong `tai_lieu/de_bai.md` và `src/default_cfg.m`.
