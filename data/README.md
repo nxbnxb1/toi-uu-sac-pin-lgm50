@@ -1,4 +1,4 @@
-# Dữ liệu mở dùng trong đồ án (LG M50 / M50T 21700)
+# Dữ liệu mở dùng trong nghiên cứu của nhóm (LG M50 / M50T 21700)
 
 Thư mục này **không chứa dữ liệu thô**. Nó chứa:
 

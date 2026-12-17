@@ -17,7 +17,7 @@ Mọi kết quả là mô phỏng. Không có thực nghiệm kiểm chứng cho
 - NMPC dùng trạng thái ước lượng bởi EKF cho kết quả lệch trung vị 0,03 điểm phần trăm so với NMPC biết trạng thái.
 - Ép sạc nhanh hơn CCCV (80 % thời gian) ở 1C làm lão hoá tăng, trung vị 3–14 %.
 
-**Bộ sạc cố định** (chi tiết: [tai_lieu/sac_co_dinh.md](tai_lieu/sac_co_dinh.md), mã: `src/sac_co_dinh/`):
+**Bộ sạc cố định** (mã: `src/sac_co_dinh/`, kết quả: [tai_lieu/sac_co_dinh/](tai_lieu/sac_co_dinh/)):
 
 - Dòng theo SOC: 1C (0–20 %) → 0,8C (20–40 %) → 0,5C → giữ áp 4,116 V; chọn tại điểm gãy của biên Pareto giữa thời gian sạc và lượng lithium mất.
 - So với CCCV 0,5C: nhanh hơn 13 %, lithium mất vĩnh viễn tăng 0,6 %.
@@ -33,6 +33,8 @@ Mọi kết quả là mô phỏng. Không có thực nghiệm kiểm chứng cho
 
 ## Nền tảng chạy
 
+Các nhãn GD-xx trong README và trong chú thích mã là số hiệu giả định của mô hình; danh sách đầy đủ không nằm trong repo.
+
 Mã MATLAB (`src/dfn/`, `src/nmpc/`, `src/ekf/`) được chạy trên GitHub Actions cho tới 12/2026. Phần bộ sạc cố định (`src/sac_co_dinh/`) được chạy bằng Octave trên Kaggle và Python thuần. Các số hiệu lần chạy (run) ghi trong tài liệu thuộc kho mã trước đây; nhật ký của chúng không còn truy cập được.
 
 ## Tài liệu
@@ -41,10 +43,8 @@ Mã MATLAB (`src/dfn/`, `src/nmpc/`, `src/ekf/`) được chạy trên GitHub Ac
 |---|---|
 | [tai_lieu/de_bai.md](tai_lieu/de_bai.md) | Đề bài, ràng buộc, phạm vi, các giả định và giới hạn |
 | [tai_lieu/mo_hinh_toan.md](tai_lieu/mo_hinh_toan.md) | Mô hình toán, nguồn của từng phương trình, các tương tác |
-| [tai_lieu/tong_quan_tai_lieu.md](tai_lieu/tong_quan_tai_lieu.md) | Tổng quan tài liệu tham khảo |
-| [tai_lieu/gia_dinh.md](tai_lieu/gia_dinh.md) | Danh sách giả định (GD-xx) |
 | [tai_lieu/ket_qua_luoi/](tai_lieu/ket_qua_luoi/) | Kết quả lưới NMPC, NMPC + EKF so với CCCV |
-| [tai_lieu/sac_co_dinh.md](tai_lieu/sac_co_dinh.md) | Bộ sạc cố định và bộ điều khiển hai vòng |
+| [tai_lieu/sac_co_dinh/](tai_lieu/sac_co_dinh/) | Bộ sạc cố định và bộ điều khiển hai vòng: bảng, hình, nhật ký chạy |
 | [tai_lieu/tham_so/](tai_lieu/tham_so/) | Bảng tham số chép từ từng bài báo, kèm số trang |
 
 File PDF và toàn văn của các bài báo không nằm trong repo vì lý do bản quyền.
@@ -69,7 +69,7 @@ Các file dưới đây thuộc phiên bản đầu (mô hình rút gọn), đư
 
 Thư mục `src/dfn/` chứa mô hình Doyle–Fuller–Newman đầy đủ ghép với mô hình nhiệt lumped, bộ tham số Li et al. 2025 (O'Regan 2022 + các mục đánh dấu *). Lão hoá "5 coupled" (bước C) là tuỳ chọn `aging = true`, mặc định tắt — xem mục dưới.
 
-**Bộ tham số mặc định `src = 'approved'`:** theo bài in; chỗ bài in sai thì theo bài gốc (Landesfeind & Gasteiger 2019 Table II cho điện giải: 0.353, −6.12, thermodynamic factor theo pt. [2]; Butler–Volmer 2·j₀·sinh(Fη/2RT) theo O'Kane 2022; ∂U/∂T theo mV/K; mật độ khô theo O'Regan 2022 Table 7); chỗ không bài nào ghi thì theo mã nguồn tác giả (L_SEI,0, khuếch tán do ứng suất, vị trí R_0, dạng nhiệt 0D — đều có tuỳ chọn đổi). `src = 'paper'` (đúng như bài in, kể cả lỗi in) và `src = 'code'` chỉ để so sánh. Chi tiết: [tai_lieu/gia_dinh.md](tai_lieu/gia_dinh.md), [tai_lieu/doi_chieu_tham_so.md](tai_lieu/doi_chieu_tham_so.md).
+**Bộ tham số mặc định `src = 'approved'`:** theo bài in; chỗ bài in sai thì theo bài gốc (Landesfeind & Gasteiger 2019 Table II cho điện giải: 0.353, −6.12, thermodynamic factor theo pt. [2]; Butler–Volmer 2·j₀·sinh(Fη/2RT) theo O'Kane 2022; ∂U/∂T theo mV/K; mật độ khô theo O'Regan 2022 Table 7); chỗ không bài nào ghi thì theo mã nguồn tác giả (L_SEI,0, khuếch tán do ứng suất, vị trí R_0, dạng nhiệt 0D — đều có tuỳ chọn đổi). `src = 'paper'` (đúng như bài in, kể cả lỗi in) và `src = 'code'` chỉ để so sánh.
 
 | File | Vai trò |
 |---|---|
@@ -81,7 +81,7 @@ Thư mục `src/dfn/` chứa mô hình Doyle–Fuller–Newman đầy đủ ghé
 
 Workflow `.github/workflows/validate.yml` chạy kiểm chứng (12 điều kiện xả song song) cho các biến thể `approved`, `approved_old` (bộ cũ trước 17/11/2026), `approved_no_stress`, `approved_h_tau` (h nhận dạng từ τ nguội đo được 582 s), `approved_Rc_heat`, `paper`, `code` (thêm `approved_A_only`, `approved_C_only` khi chạy tay với `extra = AC`), và xuất `validation.md`, CSV, hình trong artifact `validation-report`. Sai số báo cho cả "tất cả lần xả" và "bỏ lần xả có số liệu nhiệt bất thường" (GD-23).
 
-**Các điểm đã duyệt ngày 17/11/2026** (chi tiết: `tai_lieu/gia_dinh.md` mục 0):
+**Các lựa chọn mô hình (17/11/2026):**
 - GD-40 (A): cực âm luôn dùng nhánh OCP delithiation (trái Li 2025 SI Note 7).
 - GD-41 (B): biên an toàn mạ lithium cộng thêm 35 mV (`par.ctrl.delta_pl_extra`).
 - GD-42 (C): x100 = 0.9014, chỉ dùng cho cell kiểm chứng.
@@ -110,7 +110,7 @@ Workflow `.github/workflows/validate.yml` chạy kiểm chứng (12 điều ki�
 
 ## Bộ ước lượng EKF (bước F)
 
-Thư mục `src/ekf/`. EKF dùng đúng mô hình rút gọn của NMPC, chỉ nhận dòng, điện áp, nhiệt độ bề mặt đo được, và ước lượng SOC, thế mạ lithium phía màng ngăn η_Li, nhiệt độ. Pin "thật" trong phép thử là DFN đầy đủ. Chi tiết: [tai_lieu/bo_uoc_luong_ekf.md](tai_lieu/bo_uoc_luong_ekf.md); giả định GD-70 … GD-78 ở [tai_lieu/gia_dinh.md](tai_lieu/gia_dinh.md). Workflow `.github/workflows/ekf.yml` (`stage = full`: 76 ca song song).
+Thư mục `src/ekf/`. EKF dùng đúng mô hình rút gọn của NMPC, chỉ nhận dòng, điện áp, nhiệt độ bề mặt đo được, và ước lượng SOC, thế mạ lithium phía màng ngăn η_Li, nhiệt độ. Pin "thật" trong phép thử là DFN đầy đủ. Workflow `.github/workflows/ekf.yml` (`stage = full`: 76 ca song song).
 
 Cấu hình chọn theo tiêu chí đặt trước (ưu tiên sai số η_Li phía nguy hiểm): EKF lặp có tìm theo đường, giữ R_film và lượng lithium mất cố định trong lần sạc, fading memory khi innovation quá lớn.
 
@@ -126,7 +126,7 @@ Cấu hình chọn theo tiêu chí đặt trước (ưu tiên sai số η_Li ph�
 
 ## Lão hoá "5 coupled" trong DFN (bước C)
 
-Bật bằng `par = dfn_params(struct('aging', true))`. Đủ năm cơ chế của Li et al. 2025 và mọi hồi tiếp: SEI hai lớp giới hạn bởi khuếch tán interstitial (cả trên vết nứt), mạ lithium bán thuận nghịch + lithium chết, nứt hạt (luật Paris), LAM do ứng suất ở cả hai cực, tiêu thụ dung môi / cạn khô với reservoir (5 trường hợp), điện trở màng, độ xốp, LLI, LAM → ε_s và a. Tham số: cột "5 coupled" của Li 2025 Table 3. Mỗi phương trình và tham số có nhãn theo bài báo / theo bài gốc (bài in sai) / theo code (bài không ghi) / giả định: [tai_lieu/dac_ta_lao_hoa.md](tai_lieu/dac_ta_lao_hoa.md); giả định GD-50 … GD-64 ở [tai_lieu/gia_dinh.md](tai_lieu/gia_dinh.md).
+Bật bằng `par = dfn_params(struct('aging', true))`. Đủ năm cơ chế của Li et al. 2025 và mọi hồi tiếp: SEI hai lớp giới hạn bởi khuếch tán interstitial (cả trên vết nứt), mạ lithium bán thuận nghịch + lithium chết, nứt hạt (luật Paris), LAM do ứng suất ở cả hai cực, tiêu thụ dung môi / cạn khô với reservoir (5 trường hợp), điện trở màng, độ xốp, LLI, LAM → ε_s và a. Tham số: cột "5 coupled" của Li 2025 Table 3. Mỗi phương trình và tham số có nhãn theo bài báo / theo bài gốc (bài in sai) / theo code (bài không ghi) / giả định.
 
 | File | Vai trò |
 |---|---|
@@ -144,7 +144,7 @@ Workflow `.github/workflows/aging.yml` (chạy tay):
 
 ### Kết quả kiểm chứng lão hoá (18/11/2026)
 
-Chi tiết ở [tai_lieu/ket_qua_lao_hoa.md](tai_lieu/ket_qua_lao_hoa.md). Các lần chạy CI: 44123422399 và 44196614322.
+Các lần chạy CI: 44123422399 và 44196614322.
 
 Điều kiện chạy:
 - Mỗi trường hợp gồm 12 set × 515 chu kỳ, mô phỏng từng chu kỳ.
@@ -178,7 +178,7 @@ Nhận xét:
 
 ### Tầng 2: lão hoá silicon ở SOC thấp (giả định, bước D, 19/11/2026)
 
-Tuỳ chọn riêng, **mặc định tắt**: `dfn_params(struct('aging', true, 'si', true))` hoặc biến thể `si` của `ag_run`; tham số trong `src/dfn/dfn_si_params.m`. Khi tắt, tầng 1 không đổi (tự kiểm tra `ag_si_selftest.m`: lệch 0). Thêm một trạng thái ε_Si; silicon mất do ứng suất khi cực âm nhả lithium ở mức lithium thấp (dạng luật LAM của Li 2025 áp cho Si, số liệu hạt Si của Ai 2022). Chỉ hiệu chỉnh k và dạng đường cong trên 0–30 %, 25 °C (dạng C, k = 3.5·10⁻¹⁴); các tập khác là kiểm tra. Giả định GD-90 … GD-95. Chi tiết: [tai_lieu/ket_qua_silicon.md](tai_lieu/ket_qua_silicon.md). `ag_run` nay chạy cả Expt 1 (0–30 %) và Expt 5 (0–100 %).
+Tuỳ chọn riêng, **mặc định tắt**: `dfn_params(struct('aging', true, 'si', true))` hoặc biến thể `si` của `ag_run`; tham số trong `src/dfn/dfn_si_params.m`. Khi tắt, tầng 1 không đổi (tự kiểm tra `ag_si_selftest.m`: lệch 0). Thêm một trạng thái ε_Si; silicon mất do ứng suất khi cực âm nhả lithium ở mức lithium thấp (dạng luật LAM của Li 2025 áp cho Si, số liệu hạt Si của Ai 2022). Chỉ hiệu chỉnh k và dạng đường cong trên 0–30 %, 25 °C (dạng C, k = 3.5·10⁻¹⁴); các tập khác là kiểm tra. Giả định GD-90 … GD-95. `ag_run` nay chạy cả Expt 1 (0–30 %) và Expt 5 (0–100 %).
 
 Ở 4 kAh, 25 °C (đo / tầng 1 / tầng 2):
 

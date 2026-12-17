@@ -6,3 +6,18 @@ results/
 tai_lieu/*.docx
 # Slide: chi de o may (khong dua len repo)
 slides/
+# Ghi chu lam viec noi bo: chi de o may
+tai_lieu/ke_hoach_tiep_theo.md
+tai_lieu/gia_dinh.md
+tai_lieu/dac_ta_lao_hoa.md
+tai_lieu/mo_hinh_rut_gon.md
+tai_lieu/ket_qua_lao_hoa.md
+tai_lieu/bo_uoc_luong_ekf.md
+tai_lieu/ket_qua_nmpc_ekf.md
+tai_lieu/ket_qua_silicon.md
+tai_lieu/lua_chon_Ds_am.md
+tai_lieu/dieu_tra_dien_ap_sac.md
+tai_lieu/doi_chieu_tham_so.md
+tai_lieu/sac_co_dinh.md
+tai_lieu/ket_qua_pilot_nmpc.md
+tai_lieu/tong_quan_tai_lieu.md
