@@ -1,0 +1,19 @@
+[{"stream_name":"stdout","time":8466.56252541,"data":"kq_0.csv 0,0.5,10,0,2274.802,1.357136659e-02,1.018080572e-02,1.224581369e-04,3.268102736e-03,66.0798,16.2583,3858.6983,0.702583,0.499879,1,Qstop,7952.2\n"}
+,{"stream_name":"stdout","time":8466.562683149,"data":"\n"}
+,{"stream_name":"stdout","time":8466.562694351,"data":"kq_1.csv 0,0.5,25,0,2274.802,8.907914034e-03,6.756863572e-03,1.187875338e-04,2.032262928e-03,96.2472,28.6051,3819.1980,0.621624,0.499909,1,Qstop,8391.7\n"}
+,{"stream_name":"stdout","time":8466.562700147,"data":"\n"}
+,{"stream_name":"stdout","time":8466.562704902,"data":"kq_2.csv 0,0.5,40,0,2274.802,8.469587388e-03,7.101101928e-03,1.364034846e-04,1.232081975e-03,112.6589,42.0871,3798.7028,0.602669,0.499914,1,Qstop,6027.3\n"}
+,{"stream_name":"stdout","time":8466.562711082,"data":"\n"}
+,{"stream_name":"stdout","time":8466.562967955,"data":"olog_0.txt kq_0.csv job 1/1 7952s\n"}
+,{"stream_name":"stdout","time":8466.562987441,"data":"\n"}
+,{"stream_name":"stdout","time":8466.562993024,"data":"olog_1.txt kq_1.csv job 1/1 8392s\n"}
+,{"stream_name":"stdout","time":8466.562998128,"data":"\n"}
+,{"stream_name":"stdout","time":8466.563050293,"data":"olog_2.txt kq_2.csv job 1/1 6027s\n"}
+,{"stream_name":"stdout","time":8466.563059388,"data":"\n"}
+,{"stream_name":"stderr","time":8470.013584932,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":8470.013642061,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":8470.470314622,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":8470.470346651,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":8473.325758312,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":8474.830212131,"data":"[NbConvertApp] Writing 304795 bytes to __results__.html\n"}
+]

@@ -36,6 +36,18 @@ for k = 1:numel(steps)
         'JPattern', par.S, 'RelTol', 1e-6, 'AbsTol', par.atol, ...
         'InitialSlope', yp0, 'InitialStep', min(1e-3, ctl.tmax/10), ...
         'Events', @(t, yy) dfn_events(t, yy, par, ctl));
+    if exist('OCTAVE_VERSION', 'builtin') && ~strcmp(getenv('OCT_JAC'), '0')
+        % Chi khi chay bang Octave (khong anh huong MATLAB): ode15s cua Octave khong
+        % dung JPattern, nen dua san Jacobian thua tinh bang sai phan theo mau thua
+        % par.S (dfn_numjac.m / dfn_color.m, cung cach dfn_consistent_init.m).
+        if ~isfield(par, 'grp_S')
+            par.grp_S = dfn_color(par.S);
+            % mau cau truc CO DINH (S hop M): __ode15__ cua Octave cap phat bo nho KLU
+            % theo so phan tu khac 0 cua lan goi dau, nen Jacobian moi lan phai cung mau
+            [pi_, pj_] = find(spones(par.S) + spones(par.M)); par.Jpat = [pi_, pj_];
+        end
+        opts = odeset(opts, 'Jacobian', @(t, yy) oct_jac(t, yy, par, ctl));
+    end
     if isempty(ctl.tout)
         tq = (0:popt.dt:ctl.tmax).';
     else
@@ -44,6 +56,18 @@ for k = 1:numel(steps)
     tq = unique([0; tq(:); ctl.tmax]);
     if numel(tq) < 3, tq = linspace(0, ctl.tmax, 3).'; end   % ode15s voi 2 diem tra ve moi buoc
     [tt, Yt, te, ye, ie] = ode15s(@rhs, tq, y, opts);
+    if exist('OCTAVE_VERSION', 'builtin') && ~isempty(ie) && te(end) < tt(end)
+        % Chi Octave: su kien duoc noi suy tuyen tinh giua hai diem xuat (cach nhau popt.dt)
+        % va ket qua con them diem xuat SAU su kien. Chay lai doan chua su kien tu diem xuat
+        % ngay truoc no voi luoi xuat min (dt/400), roi cat dung tai su kien.
+        k0 = find(tt < te(end), 1, 'last');
+        t1 = tt(k0); y1 = Yt(k0, :).';
+        f1 = dfn_rhs(t1, y1, par, ctl); yp1 = zeros(ix.ny, 1); yp1(par.id) = f1(par.id);
+        [t2, Y2, te2, ye2, ie2] = ode15s(@rhs, linspace(t1, tt(k0 + 1), 401).', y1, ...
+            odeset(opts, 'InitialSlope', yp1, 'InitialStep', 1e-3)); %#ok<ASGLU>
+        if ~isempty(ie2), te = te2(end); ye = ye2(end, :); ie = ie2(end); end
+        tt = [tt(1:k0); te(end)]; Yt = [Yt(1:k0, :); ye(end, :)];
+    end
     Y = Yt.';
     tend = tt(end);
     if ~isempty(ie) && te(end) >= tend
@@ -122,4 +146,18 @@ if isfield(s, 'stop') && isstruct(s.stop)
 end
 ctl.tout = [];
 if isfield(s, 'tout') && ~isempty(s.tout), ctl.tout = s.tout(:); end
+end
+
+function J = oct_jac(t, yy, par, ctl)
+% Jacobian thua d f / d y cua dfn_rhs (chi dung khi chay bang Octave, xem tren).
+fun = @(z) dfn_rhs(t, z, par, ctl);
+n = numel(yy);
+J = dfn_numjac(fun, yy, fun(yy), (1:n).', (1:n).', par.S, par.grp_S);
+if strcmp(getenv('OCT_JAC'), 'dense')
+    J = full(J);
+else
+    v = full(J(sub2ind([n n], par.Jpat(:, 1), par.Jpat(:, 2))));
+    v(v == 0) = realmin;          % giu phan tu cau truc (gia tri ~1e-308, khong anh huong)
+    J = sparse(par.Jpat(:, 1), par.Jpat(:, 2), v, n, n);
+end
 end
